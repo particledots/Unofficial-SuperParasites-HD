@@ -126,6 +126,9 @@ in the 64 combinations checked below the 32 kHz output is identical.
 Download `SuperParasites-HD-macOS` from the latest passing run in the Actions tab and follow `INSTALL.txt`
 (universal arm64 + x86_64, macOS 11 or later). Controls are the same as in the other plug-ins, plus the Engine Rate menu next to Buffer Length.
 
+## Status update (29 Nov 2026)
+**Confirmed by the owner (13 Oct 2026):** the macOS build passes; he loaded it in Logic and listened: the 48 kHz setting adds brightness and detail ("brilliant") and he calls the HD plus long-buffer combination a success (a listening report, not a measurement). The "Not verified" list below predates this: still open are loading on the Intel Mac, how the Engine Rate switch behaves in a host, CPU use on a Mac, and any hardware comparison.
+
 ## Verified and not verified
 
 **Limiter switch (version 0.3.0): built on GitHub Actions (macOS runner), every step passed, run 39075607770, commit `0140205`** (all earlier tests, the extended level tests and both mutation checks, the universal arm64 + x86_64 AU and VST3 build, signing, packaging). I can see each step's pass / fail, not its log text. Not yet loaded in Logic and not listened to.
