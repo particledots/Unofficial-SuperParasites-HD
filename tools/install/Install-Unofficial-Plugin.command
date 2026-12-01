@@ -5,6 +5,7 @@
 # Installs the AU for all users in /Library/Audio/Plug-Ins/Components (Logic loads AU only). Does not install VST3.
 # Asks for the Mac password once. It touches only: the .component files next to this file,
 # the same-named copy in /Library/Audio/Plug-Ins/Components, and an old same-named copy in ~/Library/Audio/Plug-Ins/Components.
+# (In the Monas Granum HD zip it also removes the old "Unofficial SuperParasites HD.component".)
 cd "$(dirname "$0")" || exit 1
 SRC="$(pwd)"
 DEST="/Library/Audio/Plug-Ins/Components"
@@ -33,6 +34,12 @@ sudo mkdir -p "$DEST" || { read -n 1 -s -r -p "Password failed. Press any key to
 FAILED=0
 for C in "${COMPONENTS[@]}"; do
   NAME="$(basename "$C")"
+  if [ "$NAME" = "Monas Granum HD.component" ]; then
+    # Monas Granum HD is the old "Unofficial SuperParasites HD" under a new name (same plug-in codes): remove the old copy
+    # so Logic does not list both.
+    rm -rf "$OLDDIR/Unofficial SuperParasites HD.component"
+    sudo rm -rf "$DEST/Unofficial SuperParasites HD.component"
+  fi
   rm -rf "$OLDDIR/$NAME"
   sudo rm -rf "$DEST/$NAME"
   sudo cp -R "$C" "$DEST/"

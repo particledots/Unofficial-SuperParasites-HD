@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(SuperParasitesHDPlugin VERSION 0.5.0)
+project(SuperParasitesHDPlugin VERSION 0.6.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,6 +8,9 @@ if(APPLE)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 endif()
 
+option(SP_BUILD_PLUGIN "Build the AU/VST3 plugin (needs JUCE)" ON)
+option(SP_BUILD_CHECK  "Build MonasGranumHDCheck, the host-less test of the plugin layer and panel (needs JUCE)" OFF)
+
 include(FetchContent)
 FetchContent_Declare(JUCE
   GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
@@ -15,6 +18,18 @@ FetchContent_Declare(JUCE
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(JUCE)
 
+# The panel's fonts (built into the plugin so it looks and measures the same on every Mac and in the check).
+juce_add_binary_data(MonasGranumHDFonts
+  HEADER_NAME AnmFontData.h
+  NAMESPACE   AnmFontData
+  SOURCES
+    fonts/SpaceGrotesk-Regular.ttf
+    fonts/SpaceGrotesk-Medium.ttf
+    fonts/Marcellus-Regular.ttf)
+
+if(SP_BUILD_PLUGIN)
+# The codes below (PLUGIN_MANUFACTURER_CODE, PLUGIN_CODE) and the target name must never change: Logic finds saved
+# projects' plugins by them. Only the name shown (PRODUCT_NAME) changed in 0.6.0, from "Unofficial SuperParasites HD" to "Monas Granum HD".
 # Plugin formats: AU + VST3 (+ Standalone for quick testing).
 set(FORMATS VST3 Standalone)
 if(APPLE)
@@ -26,12 +41,14 @@ juce_add_plugin(SuperParasitesHD
   PLUGIN_MANUFACTURER_CODE Ptdt
   PLUGIN_CODE SPHD
   FORMATS ${FORMATS}
-  PRODUCT_NAME "Unofficial SuperParasites HD"
+  PRODUCT_NAME "Monas Granum HD"
+  PLUGIN_NAME "Monas Granum HD"
   IS_SYNTH FALSE
   NEEDS_MIDI_INPUT TRUE
   NEEDS_MIDI_OUTPUT FALSE
   AU_MAIN_TYPE kAudioUnitType_MusicEffect   # lets Logic route MIDI to it as a "MIDI-controlled effect"
   COPY_PLUGIN_AFTER_BUILD TRUE)
+endif()
 
 # --- DSP core: vendored SuperParasites/stmlib code + our JUCE-free wrapper, built with plain flags ---
 add_library(superparasites_core STATIC
@@ -59,13 +76,16 @@ else()
 endif()
 
 # --- The plugin ---
-target_sources(SuperParasitesHD PRIVATE src/PluginProcessor.cpp src/PluginEditor.cpp)
+if(SP_BUILD_PLUGIN)
+target_sources(SuperParasitesHD PRIVATE src/PluginProcessor.cpp src/PluginEditor.cpp src/Controls.cpp)
 target_compile_definitions(SuperParasitesHD PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(SuperParasitesHD PRIVATE
   superparasites_core
+  MonasGranumHDFonts
   juce::juce_audio_utils
   juce::juce_recommended_config_flags
   juce::juce_recommended_warning_flags)
+endif()
 
 # --- Headless test of the DSP wrapper:  cmake --build build --target engine_test && build/engine_test ---
 add_executable(engine_test EXCLUDE_FROM_ALL src/engine_test.cpp)
@@ -98,9 +118,37 @@ target_link_libraries(bit_exact_dump PRIVATE superparasites_core)
 add_executable(level_test EXCLUDE_FROM_ALL tests/level_test.cpp)
 target_link_libraries(level_test PRIVATE superparasites_core)
 
-add_executable(proc_level_test EXCLUDE_FROM_ALL tests/proc_level_test.cpp src/PluginProcessor.cpp src/PluginEditor.cpp)
-target_compile_definitions(proc_level_test PRIVATE JucePlugin_Name="Unofficial SuperParasites HD" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+add_executable(proc_level_test EXCLUDE_FROM_ALL tests/proc_level_test.cpp src/PluginProcessor.cpp src/PluginEditor.cpp src/Controls.cpp)
+target_compile_definitions(proc_level_test PRIVATE JucePlugin_Name="Monas Granum HD" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
 target_link_libraries(proc_level_test PRIVATE
   superparasites_core
+  MonasGranumHDFonts
+  juce::juce_gui_basics
   juce::juce_audio_processors
   juce::juce_recommended_config_flags)
+
+# --- MonasGranumHDCheck: the plugin layer and the panel without a host (controls, saved projects, the panel and its pictures,
+#     drawing cost). Not part of the plugin; the build workflow runs it on every push. ---
+if(SP_BUILD_CHECK)
+juce_add_console_app(MonasGranumHDCheck PRODUCT_NAME "MonasGranumHDCheck")
+set_target_properties(MonasGranumHDCheck PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_sources(MonasGranumHDCheck PRIVATE
+  check/Check.cpp
+  src/PluginProcessor.cpp
+  src/PluginEditor.cpp
+  src/Controls.cpp)
+target_include_directories(MonasGranumHDCheck PRIVATE src)
+target_compile_definitions(MonasGranumHDCheck PRIVATE
+  JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_ALSA=0 JUCE_JACK=0 JUCE_MODAL_LOOPS_PERMITTED=0
+  MONAS_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/check/golden"
+  JucePlugin_Name="Monas Granum HD")
+target_link_libraries(MonasGranumHDCheck
+  PRIVATE
+    superparasites_core
+    MonasGranumHDFonts
+    juce::juce_audio_processors
+    juce::juce_gui_basics
+  PUBLIC
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_warning_flags)
+endif()

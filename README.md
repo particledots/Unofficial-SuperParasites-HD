@@ -1,4 +1,21 @@
+# Monas Granum HD — AU / VST3 (was "Unofficial SuperParasites HD")
+
+## New look and new name: Monas Granum HD (version 0.6.0)
+**Status: built and checked by the panel check program (262 checks, 0 failed, run here on Linux); the GitHub run and Logic are recorded below once seen. Not yet tried in Logic.**
+
+* **Name.** The name shown is now **Monas Granum HD** ("particledots: Monas Granum HD"). Plug-in code `SPHD`, manufacturer code `Ptdt`, AU type `aumf`, every parameter id and the saved-state format are unchanged, so saved projects should still find the plug-in (the build checks the AU identity on every push). Delete the old "Unofficial SuperParasites HD" files by hand if you copy by hand (the easy installer removes the old `.component`). If Logic keeps showing the old name in its plug-in menu: Plug-in Manager > Reset & Rescan Selection, then restart Logic. The repository keeps its old name.
+* **Look.** The "gold sections" look of the Anamnesis plugin (0.3.1): black panel, gold hairline frames with titles set into the top line, cream knob caps in gold range arcs, blue lamps as the only colour (a lit lamp means "on" or "chosen"), spaced capitals, the title in Marcellus between two ornament lines. The window is 916 x 656 units (it was 660 x 678); there is no zoom menu.
+* **Sections.** Recording buffer (with **Buffer Length** as a list on its left and the waveform picture beside it), Playback (Position, Size, Density, Texture), Pitch (Pitch, Pitch Snap, Pitch Follows MIDI), Blend, four roles (Dry/Wet, Stereo Spread, Feedback, Reverb), Output (Output Level, Limiter), Perform (Freeze, Capture, Reverse, Gate), Mode (8), Quality (4), **Engine rate** (32 kHz original / 48 kHz HD) and "What the knobs do" (the note for the selected mode, same words as before).
+* **Flow lines** (each one true): Position runs to its marker on the recording-buffer picture and Size to the middle of its band (they stop short in modes with no marker or band, and hop over each other where they must cross); Pitch Snap is bracketed to Pitch; Output Level runs to Limiter.
+* **Cosmetic only.** The 20 controls and the Capture button, their ids, order, ranges, defaults and menu lists are unchanged (the check compares the control list with a list written from the unchanged 0.5.0 processor); the sound code is untouched.
+* **Drawing.** The fixed artwork is drawn once into a stored picture; 30 times a second only the buffer picture with its moving line ends, the value texts under the knobs and the mode note are redrawn. Measured on a Linux build machine: 1.7 ms per update against 5.1 ms for drawing the whole panel every time at 100% (4.3 against 9.2 ms at 200%).
+* **New check program** `check/Check.cpp` (MonasGranumHDCheck, ported from Monas Granum's, run by the build on every push): control list identical to 0.5.0 (20 of 20); a saved 0.5.0 state loads (20 of 20), also states from before Pitch Snap and before Output Level / Limiter; the panel opens at 916 x 656; every control is on the panel and live; clicks reach every list, switch and Capture; the value texts; 65 texts fit their place (tightest: the "Pitch shifter / time stretch" Mode label, 1.4 units spare); all 8 mode notes fit (longest 9 of 9 lines); the title "MONAS GRANUM HD" fits its area (320 of 360 units, also checked in the drawn pixels at 75, 100, 150 and 200%); nothing is drawn outside the frames; the Position line follows the marker (also with a 20 s buffer and the 48 kHz engine); the live update is much lighter than drawing the whole panel. It writes pictures of the panel; the build publishes them on the `panel-pictures` branch.
+* **Not verified:** how it looks and behaves in Logic (either Mac); old projects coming back as Monas Granum HD; the live buffer picture with real audio in the new panel (the check uses a made-up waveform; placement is tested by `waveform_test`).
+
+---
+
 # Unofficial SuperParasites HD — AU / VST3 (experiment)
+(The text below is from before 0.6.0 and still calls the plug-in by its old name.)
 
 A copy of [Unofficial SuperParasites Extended](https://github.com/particledots/Unofficial-SuperParasites-Extended) (SuperParasites with the long
 **Buffer Length** menu) with one new menu: **Engine Rate**.
@@ -124,7 +141,7 @@ in the 64 combinations checked below the 32 kHz output is identical.
 
 ## Install
 Download `SuperParasites-HD-macOS` from the latest passing run in the Actions tab and follow `INSTALL.txt`
-(universal arm64 + x86_64, macOS 11 or later). Controls are the same as in the other plug-ins, plus the Engine Rate menu next to Buffer Length.
+(universal arm64 + x86_64, macOS 11 or later). Controls are the same as in the other plug-ins, plus the Engine Rate list (since 0.6.0 in its own frame under Quality; Buffer Length is in the Recording buffer frame).
 
 ## Status update (29 Nov 2026)
 **Confirmed by the owner (13 Oct 2026):** the macOS build passes; he loaded it in Logic and listened: the 48 kHz setting adds brightness and detail ("brilliant") and he calls the HD plus long-buffer combination a success (a listening report, not a measurement). The "Not verified" list below predates this: still open are loading on the Intel Mac, how the Engine Rate switch behaves in a host, CPU use on a Mac, and any hardware comparison.
